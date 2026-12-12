@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Threat Scanner — منصة التحليل الجنائي للملفات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>PDF Threat Scanner</h1>
+        <span>منصة التحليل الجنائي الرقمي لملفات PDF</span>
+      </div>
+    </div>
+    <nav class="topnav">
+      <span class="pill"><i class="dot"></i> تحليل static — بدون تنفيذ</span>
+      <a class="ghost-btn" href="https://github.com" onclick="return false">v1.0</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- HERO / UPLOAD -->
+    <section class="hero" id="uploadSection">
+      <h2 class="hero-title">افحص أي ملف <span>PDF</span> قبل ما تفتحه</h2>
+      <p class="hero-sub">
+        المنصة بتحلّل بنية الملف وتكتشف المؤشرات الخبيثة (JavaScript تلقائي، تشغيل برامج،
+        روابط، ملفات مدفونة) وتحسب درجة خطورة — كل ده بدون فتح الملف أو تنفيذ أي كود.
+      </p>
+
+      <form id="uploadForm">
+        <label class="dropzone" id="dropzone" for="fileInput" tabindex="0">
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="dz-text">
+            <strong>اسحب ملف PDF هنا</strong>
+            <span>أو اضغط للاختيار — الحد الأقصى 10MB</span>
+          </div>
+          <div class="dz-file" id="dzFile" hidden></div>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="scanBtn" disabled>
+            <span class="btn-label">تحليل الملف</span>
+            <span class="spinner" hidden></span>
+          </button>
+          <button type="button" class="btn-ghost" id="demoBtn">تجربة سريعة (عيّنة)</button>
+          <button type="button" class="btn-ghost" id="resetBtn" hidden>مسح</button>
+        </div>
+      </form>
+
+      <p class="hint">⚠️ المنصة دفاعية/تحليلية فقط. استخدمها على ملفاتك أو في بيئة معزولة تملكها.</p>
+    </section>
+
+    <!-- ERROR -->
+    <div class="alert" id="errorBox" hidden></div>
+
+    <!-- RESULTS -->
+    <section class="results" id="results" hidden>
+      <div class="results-head">
+        <div>
+          <h3 id="rFileName">—</h3>
+          <p class="muted" id="rMeta">—</p>
+        </div>
+        <span class="verdict-badge" id="rBadge">—</span>
+      </div>
+
+      <div class="grid">
+        <!-- GAUGE -->
+        <div class="card gauge-card">
+          <h4 class="card-title">درجة الخطورة</h4>
+          <div class="gauge">
+            <svg viewBox="0 0 200 120" width="100%">
+              <path class="gauge-bg" d="M20 110 A 80 80 0 0 1 180 110" fill="none" stroke-width="16" stroke-linecap="round"/>
+              <path class="gauge-fill" id="gaugeFill" d="M20 110 A 80 80 0 0 1 180 110" fill="none" stroke-width="16" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-value">
+              <span id="gaugeNum">0</span><small>/100</small>
+              <em id="gaugeLevel">—</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="card summary-card">
+          <h4 class="card-title">ملخّص الملف</h4>
+          <ul class="kv">
+            <li><span>نوع الملف</span><b id="sValid">—</b></li>
+            <li><span>إصدار PDF</span><b id="sVersion">—</b></li>
+            <li><span>الحجم</span><b id="sSize">—</b></li>
+            <li><span>عدد الكائنات</span><b id="sObjects">—</b></li>
+            <li><span>تنفيذ تلقائي عند الفتح</span><b id="sAuto">—</b></li>
+            <li><span>إخفاء (Obfuscation)</span><b id="sObf">—</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FINDINGS -->
+      <div class="card">
+        <h4 class="card-title">المؤشرات المكتشفة <span class="count-chip" id="fCount">0</span></h4>
+        <div class="findings" id="findings"></div>
+      </div>
+
+      <div class="grid">
+        <!-- IOCs -->
+        <div class="card">
+          <h4 class="card-title">مؤشرات الاختراق (IOCs)</h4>
+          <div class="ioc-block">
+            <h5>الروابط</h5>
+            <div id="iocUrls" class="mono-list"></div>
+          </div>
+          <div class="ioc-block">
+            <h5>لمحات JavaScript</h5>
+            <div id="iocJs" class="mono-list"></div>
+          </div>
+        </div>
+
+        <!-- RECOMMENDATIONS -->
+        <div class="card">
+          <h4 class="card-title">توصيات الحماية</h4>
+          <ul class="recs" id="recs"></ul>
+        </div>
+      </div>
+
+      <!-- HASHES -->
+      <div class="card">
+        <h4 class="card-title">البصمات (Hashes)</h4>
+        <div class="hashes" id="hashes"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>مشروع تخرّج — Digital Forensics · تحليل static لملفات PDF · أداة دفاعية تعليمية</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

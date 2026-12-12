@@ -1,0 +1,4 @@
+# تشغيل المنصة (Web API + UI)
+flask>=3.0
+
+# باقي المشروع (محرّك التحليل + CLI) مبني على Python standard library فقط.

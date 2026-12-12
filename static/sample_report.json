@@ -1,0 +1,67 @@
+{
+  "file_name": "demo_suspicious.pdf",
+  "size_bytes": 983,
+  "is_valid_pdf": true,
+  "pdf_version": "1.7",
+  "structure": {
+    "objects": 7,
+    "streams": 2,
+    "endstreams": 1
+  },
+  "hashes": {
+    "md5": "abe6a5a8b1e3351b7601e740c6cfd1b9",
+    "sha1": "3845cdb9f37bec6ecd812a12715918eeb00da845",
+    "sha256": "9075ad606be80e1fbadff0ab173482f9f02c0bf42b6c0e8f679d5b299b335d3a"
+  },
+  "risk_score": 14,
+  "risk_score_100": 78,
+  "risk_level": "HIGH",
+  "auto_execute_on_open": true,
+  "obfuscation_detected": false,
+  "findings": [
+    {
+      "indicator": "/JavaScript",
+      "description": "كود JavaScript مدمج داخل الملف",
+      "description_en": "Embedded JavaScript",
+      "count": 6,
+      "weight": 3,
+      "category": "code"
+    },
+    {
+      "indicator": "/JS",
+      "description": "اختصار JavaScript قابل للتنفيذ",
+      "description_en": "JavaScript shorthand",
+      "count": 4,
+      "weight": 3,
+      "category": "code"
+    },
+    {
+      "indicator": "/OpenAction",
+      "description": "إجراء يُنفّذ تلقائيًا عند فتح الملف",
+      "description_en": "Auto-run on open",
+      "count": 2,
+      "weight": 3,
+      "category": "auto"
+    },
+    {
+      "indicator": "/URI",
+      "description": "رابط خارجي (phishing / beaconing)",
+      "description_en": "External URL",
+      "count": 4,
+      "weight": 2,
+      "category": "net"
+    }
+  ],
+  "iocs": {
+    "urls": [
+      "http://127.0.0.1:8000/opened?id=demo"
+    ],
+    "javascript_snippets": []
+  },
+  "recommendations": [
+    "عطّل تنفيذ JavaScript في قارئ الـ PDF (إعداد أمان معروف في Adobe).",
+    "الملف يُنفّذ كودًا تلقائيًا عند الفتح — لا تفتحه إلا في بيئة معزولة (sandbox/VM).",
+    "راجع الروابط الخارجية؛ قد تكون phishing أو قناة لتسريب البيانات.",
+    "حدّث نظامك وقارئ الملفات باستمرار؛ معظم الهجمات تستغل ثغرات قديمة."
+  ]
+}
